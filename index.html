@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Stress-test two spot-color print plates against registration shift, privately in your browser."><title>Ink Register — registration stress test</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div class="brand"><span class="mark"><i></i><i></i></span> INK REGISTER <span class="version">01 / OPEN SOURCE</span></div><a href="https://github.com/Geist-dev/ink-register">Source</a></header>
+<section class="hero"><p class="eyebrow">Print preparation / 2-color proof</p><h1>Find the gaps<br>before you print.</h1><p>Stress-test two spot-color plates under every integer translation in a bounded window. Compare the original with a candidate ink spread.</p></section>
+<div class="workbench">
+<aside class="card controls">
+ <h2>01 <span>Set the plates</span></h2>
+ <p class="small">Black = ink, white = paper. Transparent pixels count as paper. Both raster plates must have the same dimensions.</p>
+ <label class="file"><b><span class="dot a"></span> A · fixed plate</b><input id="fileA" type="file" accept="image/png,image/jpeg,image/webp"><span id="nameA">Sample plate A</span></label>
+ <label class="file"><b><span class="dot b"></span> B · moving plate</b><input id="fileB" type="file" accept="image/png,image/jpeg,image/webp"><span id="nameB">Sample plate B</span></label>
+ <div class="row"><button id="load">Load both files</button><button class="secondary" id="sample">Use sample</button></div>
+ <p id="fileStatus" class="small" role="status"></p>
+ <h2>02 <span>Stress window</span></h2>
+ <label class="range">Shift tolerance <output id="radiusValue">6 px</output><input type="range" min="0" max="12" value="6" id="radius"></label>
+ <label class="range">Candidate B spread <output id="trapValue">3 px</output><input type="range" min="0" max="12" value="3" id="trap"></label>
+ <label class="range">Ink threshold <output id="thresholdValue">128 / 255</output><input type="range" min="1" max="255" value="128" id="threshold"></label>
+ <p class="small">Units are analysis pixels, not millimeters. Spread adds ink in all directions, including outer edges. It is not a production trapping algorithm.</p>
+ <button id="run" class="full">Run stress test <span>+</span></button>
+ <p id="status" role="status" class="small"></p>
+</aside>
+<section class="results" aria-label="Proof results">
+ <div class="card result">
+ <div class="sectionhead"><div><p class="eyebrow">Worst case across the tested window</p><h2>Interior paper gaps</h2></div><span class="pill" id="caseCount"></span></div>
+ <div class="stats"><div><span>Original</span><strong id="worstBefore">—</strong><small>exposed pixels</small></div><div><span>With candidate spread</span><strong id="worstAfter">—</strong><small>exposed pixels</small></div><div><span>Extra outer ink at alignment</span><strong id="spill">—</strong><small>pixels outside nominal artwork</small></div></div>
+ <p id="coreInfo" class="small"></p>
+ <p id="emptyWarning" class="warning" hidden>There is no interior where B alone covers the nominal artwork at this tolerance. The zero gap count is not evidence that registration is safe.</p>
+ <div class="sectionhead shift"><h3 id="offsetLabel">Select offset</h3><div class="row"><button id="worst" class="secondary">Original worst</button><button id="worstSpread" class="secondary">Spread worst</button><button id="aligned" class="secondary">Aligned</button></div></div>
+ <div class="proofs"><figure><canvas id="before" aria-label="Original plates at selected offset"></canvas><figcaption>Original · <b id="beforeCount"></b> gap pixels</figcaption></figure><figure><canvas id="after" aria-label="Candidate spread at selected offset"></canvas><figcaption>With spread · <b id="afterCount"></b> gap pixels</figcaption></figure></div>
+ <label class="toggle"><input id="highlight" type="checkbox" checked> Overlay newly exposed interior in yellow</label>
+ <div class="key"><span><i class="dot a"></i>Fixed ink</span><span><i class="dot b"></i>Moving ink</span><span><i class="dot both"></i>Overlap</span><span><i class="dot gap"></i>Measured gap</span></div>
+ </div>
+ <div class="card mapcard"><div><h2>03 <span>Explore the window</span></h2><p class="small">Every tile corresponds to an offset (x right, y down). Warmer = more gap pixels. Both views use the same scale.</p><div class="row"><button class="secondary" id="mapBefore" aria-pressed="true">Original</button><button class="secondary" id="mapAfter" aria-pressed="false">Spread</button></div><p class="small" id="selectedInfo"></p><div class="row"><button id="exportPNG">Save proof PNG</button><button id="exportJSON" class="secondary">Save data JSON</button></div></div><div class="offsets"><div class="offsetinputs"><label>X <input id="offsetX" type="number" step="1" value="0" aria-label="Horizontal offset"></label><label>Y <input id="offsetY" type="number" step="1" value="0" aria-label="Vertical offset"></label></div><div class="axis">Horizontal shift (right +)</div><div id="matrix" role="group" aria-label="Offset grid"></div><div class="axis">Vertical shift (down +)</div><div class="gradient"></div><div class="legend"><span>0</span><span id="scaleMax">—</span></div></div></div>
+</section>
+</div>
+<section class="card notes"><h2>What this test measures</h2><p>The reference is the union of the two aligned binary plates, eroded by the shift radius to exclude intentional paper and the outside silhouette. We count only reference-interior pixels left uncovered by both inks. Each possible integer offset in the square window is evaluated, not a random simulation. Extra spread outside the original aligned artwork is reported separately.</p><p><strong>Limits:</strong> large files are reduced to at most 512 pixels on the longest side before thresholding. Soft tints, halftones, paper distortion, rotation, real ink colors and physical tolerances are not modelled. A zero gap count cannot certify a print. Review the proof and consult your printer. No artwork is transmitted or stored by the app.</p></section>
+<footer>INK REGISTER / MIT licensed / <a href="https://github.com/Geist-dev/ink-register/blob/main/docs/article.md">How it works</a></footer>
+</main><script src="engine.js"></script><script src="app.js"></script></body></html>
